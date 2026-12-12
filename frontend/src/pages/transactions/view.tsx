@@ -1,6 +1,6 @@
 import { useLocation, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2, PencilLine } from "lucide-react";
 import { format } from "date-fns";
 import {
   useListTransactionTypeMaster,
@@ -140,11 +140,16 @@ export default function TransactionViewPage() {
           <h1 className="mt-2 text-[1.75rem] font-semibold leading-none text-foreground">
             Transaction #{tx.id}
           </h1>
-          <p className="mt-2 text-sm text-muted-foreground">Read-only view — no changes can be made here.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Transaction details and line items.</p>
         </div>
-        <Button variant="outline" onClick={() => navigate("/transactions")} className="gap-2">
-          <ArrowLeft className="h-4 w-4" /> Back
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={() => navigate("/transactions")} className="gap-2">
+            <ArrowLeft className="h-4 w-4" /> Back
+          </Button>
+          <Button onClick={() => navigate(`/transactions/${tx.id}/edit`)} className="gap-2">
+            <PencilLine className="h-4 w-4" /> Edit Transaction
+          </Button>
+        </div>
       </header>
 
       <Card>
