@@ -22,6 +22,7 @@ const DashboardPage = lazyRetry(() => import("@/pages/dashboard"));
 
 const TransactionList = lazyRetry(() => import("@/pages/transactions"));
 const TransactionForm = lazyRetry(() => import("@/pages/transactions/form"));
+const TransactionView = lazyRetry(() => import("@/pages/transactions/view"));
 const DailyProductionList = lazyRetry(() => import("@/pages/daily-production"));
 const YarnReceiptList = lazyRetry(() => import("@/pages/yarn-receipts"));
 const DailyDeliveryList = lazyRetry(() => import("@/pages/daily-deliveries"));
@@ -87,6 +88,9 @@ function Router() {
           </Route>
           <Route path="/transactions/:id/edit">
             <ProtectedRoute moduleId="transactions"><TenantRequired><TransactionForm /></TenantRequired></ProtectedRoute>
+          </Route>
+          <Route path="/transactions/:id">
+            <ProtectedRoute moduleId="transactions"><TenantRequired><TransactionView /></TenantRequired></ProtectedRoute>
           </Route>
           <Route path="/daily-production">
             <ProtectedRoute moduleId="dailyProduction"><TenantRequired><DailyProductionList /></TenantRequired></ProtectedRoute>
