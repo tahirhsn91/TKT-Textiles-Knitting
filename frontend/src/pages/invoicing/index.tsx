@@ -1,6 +1,6 @@
-import { useState, useMemo, useEffect, useRef, type ReactNode } from "react";
-import { Send, Trash2, RefreshCw, FileText, Eye, Download, Plus, Banknote, CalendarPlus, History, PencilLine, Save } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useState, useMemo, useEffect, useRef, Fragment, type ReactNode } from "react";
+import { Send, Trash2, RefreshCw, FileText, Eye, Download, Plus, Banknote, CalendarPlus, History, PencilLine, Save, ChevronDown, ChevronRight, ExternalLink } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 
 import { Button } from "@/components/ui/button";
@@ -53,6 +53,8 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/context/auth-context";
+import { customFetch } from "@/vendor/api-client-react/custom-fetch";
 import { useCurrentUserDisplayName } from "@/hooks/use-current-user";
 import { useConfiguration } from "@/hooks/useConfiguration";
 import { useFbrSandboxEnabled } from "@/context/config-context";
@@ -1670,6 +1672,38 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+interface AttachedTransactionLine {
+  id: number;
+  headerId: number;
+  quantity: string | null;
+  netWt: string | null;
+  yarnTypeName: string | null;
+  yarnCountName: string | null;
+  yarnBrandName: string | null;
+  uomName: string | null;
+  machineName: string | null;
+  employeeName: string | null;
+}
+
+interface AttachedTransaction {
+  id: number;
+  date: string;
+  docNumber: string;
+  reference: string | null;
+  sl: string | null;
+  gsm: number | null;
+  transactionTypeName: string | null;
+  transactionTypeAction: string | null;
+  jobName: string | null;
+  partyName: string | null;
+  locationName: string | null;
+  fabricTypeName: string | null;
+  totalQty: number;
+  totalNetWt: number;
+  lineCount: number;
+  details: AttachedTransactionLine[];
+}
+
 function InvoiceView({
   inv,
   onDownload,
@@ -1688,6 +1722,18 @@ function InvoiceView({
   const isDraft = inv.status === "draft";
   const [editing, setEditing] = useState(false);
   const [rates, setRates] = useState<Record<number, string>>({});
+  const { can } = useAuth();
+  const [showTransactions, setShowTransactions] = useState(false);
+  const [expandedTx, setExpandedTx] = useState<number | null>(null);
+  // Lazy: only fetched when the operator expands the panel.
+  const { data: attachedTransactions = [], isLoading: attachedLoading } = useQuery<AttachedTransaction[]>({
+    queryKey: ["invoice-attached-transactions", inv.id],
+    queryFn: () => customFetch<AttachedTransaction[]>(`/api/invoicing/${inv.id}/transactions`),
+    enabled: showTransactions,
+  });
+  const txDate = (iso: string) => {
+    try { return format(new Date(iso + "T00:00:00"), "dd MMM yyyy"); } catch { return iso; }
+  };
 
   const startEdit = () => {
     setRates(Object.fromEntries(inv.items.map((it) => [it.id, it.ratePerKg])));
@@ -1769,7 +1815,7 @@ function InvoiceView({
           <Field label="NTN / CNIC:" value={inv.companyNtnCnic ?? "—"} />
           <Field label="Address:" value={inv.companyAddress ?? "—"} />
         </Section>
-        <Section title="Transaction Details">
+        <Section title="Invoice Details">
           <Field label="Transaction No.:" value={String(inv.id).padStart(8, "0")} />
           <Field label="Transaction Date:" value={invDate} />
           <Field label="Transaction Type:" value={inv.items[0]?.saleType ?? "Goods at standard rate (default)"} />
@@ -1885,6 +1931,124 @@ function InvoiceView({
             </div>
           )}
         </div>
+      </div>
+
+      {/* Attached transactions (read-only, collapsible) */}
+      <div className="overflow-hidden rounded-md border border-foreground/20">
+        <button
+          type="button"
+          onClick={() => setShowTransactions((v) => !v)}
+          className="flex w-full items-center justify-between bg-muted/50 px-3 py-2 text-sm font-bold"
+          aria-expanded={showTransactions}
+        >
+          <span>View Transactions ({inv.transactionHeaderIds?.length ?? 0})</span>
+          {showTransactions
+            ? <ChevronDown className="h-4 w-4" />
+            : <ChevronRight className="h-4 w-4" />}
+        </button>
+        {showTransactions && (
+          <div className="border-t border-foreground/20 p-3">
+            {attachedLoading ? (
+              <div className="space-y-2">
+                <Skeleton className="h-8 w-full" />
+                <Skeleton className="h-8 w-full" />
+              </div>
+            ) : attachedTransactions.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No transactions attached to this invoice.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-[13px]">
+                  <thead>
+                    <tr className="bg-muted text-left [&>th]:border-r [&>th]:border-foreground/20 [&>th]:px-2 [&>th]:py-1.5 [&>th]:font-bold last:[&>th]:border-r-0">
+                      <th>Date</th>
+                      <th>Doc No</th>
+                      <th>Reference</th>
+                      <th>Type</th>
+                      <th className="text-right">Total Qty</th>
+                      <th className="text-right">Total Net Wt</th>
+                      <th className="text-right">Lines</th>
+                      <th className="w-10"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {attachedTransactions.map((t) => (
+                      <Fragment key={t.id}>
+                        <tr
+                          className="cursor-pointer border-t border-foreground/20 [&>td]:border-r [&>td]:border-foreground/20 [&>td]:px-2 [&>td]:py-1.5 last:[&>td]:border-r-0"
+                          onClick={() => setExpandedTx((cur) => (cur === t.id ? null : t.id))}
+                          title="Click to show line items"
+                        >
+                          <td>{txDate(t.date)}</td>
+                          <td>{t.docNumber}</td>
+                          <td>{t.reference || "—"}</td>
+                          <td>{t.transactionTypeName ?? "—"}</td>
+                          <td className="text-right tabular-nums">{money(t.totalQty)}</td>
+                          <td className="text-right tabular-nums">{money(t.totalNetWt)}</td>
+                          <td className="text-right tabular-nums">{t.lineCount}</td>
+                          <td className="text-right">
+                            {can("transactions") && (
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-7 w-7"
+                                title="Open transaction in new tab"
+                                aria-label={`Open transaction ${t.docNumber} in new tab`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  window.open(`/transactions/${t.id}`, "_blank", "noopener,noreferrer");
+                                }}
+                              >
+                                <ExternalLink className="h-4 w-4" />
+                              </Button>
+                            )}
+                          </td>
+                        </tr>
+                        {expandedTx === t.id && (
+                          <tr className="border-t border-foreground/20 bg-muted/20">
+                            <td colSpan={8} className="px-2 py-2">
+                              {t.details.length === 0 ? (
+                                <p className="text-xs text-muted-foreground">No line items.</p>
+                              ) : (
+                                <table className="w-full border-collapse text-xs">
+                                  <thead>
+                                    <tr className="text-left [&>th]:px-2 [&>th]:py-1 [&>th]:font-semibold">
+                                      <th>Yarn Type</th>
+                                      <th>Count</th>
+                                      <th>Brand</th>
+                                      <th>UOM</th>
+                                      <th className="text-right">Qty</th>
+                                      <th className="text-right">Net Wt</th>
+                                      <th>Machine</th>
+                                      <th>Employee</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {t.details.map((d) => (
+                                      <tr key={d.id} className="border-t border-foreground/10 [&>td]:px-2 [&>td]:py-1">
+                                        <td>{d.yarnTypeName ?? "—"}</td>
+                                        <td>{d.yarnCountName ?? "—"}</td>
+                                        <td>{d.yarnBrandName ?? "—"}</td>
+                                        <td>{d.uomName ?? "—"}</td>
+                                        <td className="text-right tabular-nums">{d.quantity != null ? money(Number(d.quantity)) : "—"}</td>
+                                        <td className="text-right tabular-nums">{d.netWt != null ? money(Number(d.netWt)) : "—"}</td>
+                                        <td>{d.machineName ?? "—"}</td>
+                                        <td>{d.employeeName ?? "—"}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              )}
+                            </td>
+                          </tr>
+                        )}
+                      </Fragment>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Payments section (issue #189) */}

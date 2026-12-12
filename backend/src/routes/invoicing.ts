@@ -12,6 +12,16 @@ import {
   yarnTypeMasterTable,
   yarnCountMasterTable,
   configurationTable,
+  transactionHeaderTable,
+  transactionDetailTable,
+  transactionTypeMasterTable,
+  jobMasterTable,
+  locationMasterTable,
+  fabricTypeMasterTable,
+  yarnBrandMasterTable,
+  uomMasterTable,
+  machineMasterTable,
+  employeeMasterTable,
 } from "../db/index.js";import {
   getUninvoicedPreview,
   listUninvoicedParties,
@@ -1044,6 +1054,99 @@ router.post("/invoicing/backdated", validateBody(backdatedSchema), async (req, r
 
   const detail = await loadInvoiceDetail(invoice!.id, activeTenantId(req));
   res.status(201).json({ message: "Backdated invoice created", invoice: detail });
+});
+
+// ─── Attached transactions ─────────────────────────────────────────────────
+// Read-only list of the transactions this invoice was generated from, with
+// their line details. Used by the invoice view dialog's "View Transactions"
+// panel. Gated by this router's invoicing permission so invoice-only users do
+// not need the separate transactions module.
+router.get("/invoicing/:id/transactions", async (req, res): Promise<void> => {
+  const id = idParam(req);
+  if (!id) { res.status(400).json({ error: "Invalid invoice id" }); return; }
+  const tenantId = activeTenantId(req);
+
+  const [inv] = await db
+    .select({ id: invoiceTable.id })
+    .from(invoiceTable)
+    .where(and(eq(invoiceTable.id, id), eq(invoiceTable.tenantId, tenantId)));
+  if (!inv) { res.status(404).json({ error: "Invoice not found" }); return; }
+
+  const links = await db
+    .select({ transactionHeaderId: invoiceTransactionTable.transactionHeaderId })
+    .from(invoiceTransactionTable)
+    .where(and(eq(invoiceTransactionTable.invoiceId, id), eq(invoiceTransactionTable.tenantId, tenantId)));
+  const txIds = links.map((l) => l.transactionHeaderId);
+  if (txIds.length === 0) { res.json([]); return; }
+
+  const headers = await db
+    .select({
+      id: transactionHeaderTable.id,
+      date: transactionHeaderTable.date,
+      docNumber: transactionHeaderTable.docNumber,
+      reference: transactionHeaderTable.reference,
+      sl: transactionHeaderTable.sl,
+      gsm: transactionHeaderTable.gsm,
+      transactionTypeName: transactionTypeMasterTable.name,
+      transactionTypeAction: transactionTypeMasterTable.action,
+      jobName: jobMasterTable.name,
+      partyName: partyMasterTable.name,
+      locationName: locationMasterTable.name,
+      fabricTypeName: fabricTypeMasterTable.name,
+    })
+    .from(transactionHeaderTable)
+    .leftJoin(transactionTypeMasterTable, eq(transactionHeaderTable.transactionTypeId, transactionTypeMasterTable.id))
+    .leftJoin(jobMasterTable, eq(transactionHeaderTable.jobId, jobMasterTable.id))
+    .leftJoin(partyMasterTable, eq(transactionHeaderTable.partyId, partyMasterTable.id))
+    .leftJoin(locationMasterTable, eq(transactionHeaderTable.locationId, locationMasterTable.id))
+    .leftJoin(fabricTypeMasterTable, eq(transactionHeaderTable.fabricTypeId, fabricTypeMasterTable.id))
+    .where(and(eq(transactionHeaderTable.tenantId, tenantId), inArray(transactionHeaderTable.id, txIds)))
+    .orderBy(transactionHeaderTable.date, transactionHeaderTable.id);
+
+  const details = await db
+    .select({
+      id: transactionDetailTable.id,
+      headerId: transactionDetailTable.headerId,
+      quantity: transactionDetailTable.quantity,
+      netWt: transactionDetailTable.netWt,
+      yarnTypeName: yarnTypeMasterTable.name,
+      yarnCountName: yarnCountMasterTable.count,
+      yarnBrandName: yarnBrandMasterTable.name,
+      uomName: uomMasterTable.name,
+      machineName: machineMasterTable.name,
+      employeeName: employeeMasterTable.name,
+    })
+    .from(transactionDetailTable)
+    .leftJoin(yarnTypeMasterTable, eq(transactionDetailTable.yarnTypeId, yarnTypeMasterTable.id))
+    .leftJoin(yarnCountMasterTable, eq(transactionDetailTable.yarnCountId, yarnCountMasterTable.id))
+    .leftJoin(yarnBrandMasterTable, eq(transactionDetailTable.yarnBrandId, yarnBrandMasterTable.id))
+    .leftJoin(uomMasterTable, eq(transactionDetailTable.uomId, uomMasterTable.id))
+    .leftJoin(machineMasterTable, eq(transactionDetailTable.machineId, machineMasterTable.id))
+    .leftJoin(employeeMasterTable, eq(transactionDetailTable.employeeId, employeeMasterTable.id))
+    .where(and(eq(transactionDetailTable.tenantId, tenantId), inArray(transactionDetailTable.headerId, txIds)))
+    .orderBy(transactionDetailTable.id);
+
+  const byHeader = new Map<number, typeof details>();
+  for (const d of details) {
+    const list = byHeader.get(d.headerId) ?? [];
+    list.push(d);
+    byHeader.set(d.headerId, list);
+  }
+
+  const result = headers.map((h) => {
+    const lines = byHeader.get(h.id) ?? [];
+    const totalQty = lines.reduce((s, l) => s + Number(l.quantity ?? 0), 0);
+    const totalNetWt = lines.reduce((s, l) => s + Number(l.netWt ?? 0), 0);
+    return {
+      ...h,
+      totalQty: Math.round(totalQty * 1000) / 1000,
+      totalNetWt: Math.round(totalNetWt * 1000) / 1000,
+      lineCount: lines.length,
+      details: lines,
+    };
+  });
+
+  res.json(result);
 });
 
 export default router;
