@@ -89,9 +89,6 @@ function Router() {
           <Route path="/transactions/:id/edit">
             <ProtectedRoute moduleId="transactions"><TenantRequired><TransactionForm /></TenantRequired></ProtectedRoute>
           </Route>
-          <Route path="/transactions/:id">
-            <ProtectedRoute moduleId="transactions"><TenantRequired><TransactionView /></TenantRequired></ProtectedRoute>
-          </Route>
           <Route path="/daily-production">
             <ProtectedRoute moduleId="dailyProduction"><TenantRequired><DailyProductionList /></TenantRequired></ProtectedRoute>
           </Route>
@@ -118,6 +115,13 @@ function Router() {
           </Route>
           <Route path="/transactions/advances">
             <ProtectedRoute moduleId="payroll"><TenantRequired><AdvancesPage /></TenantRequired></ProtectedRoute>
+          </Route>
+          {/* Keep the dynamic /transactions/:id route after the static
+              /transactions/* routes (monthly-salary-entry, loans, advances).
+              Switch takes the first match, so a dynamic route declared earlier
+              would swallow those payroll routes. */}
+          <Route path="/transactions/:id">
+            <ProtectedRoute moduleId="transactions"><TenantRequired><TransactionView /></TenantRequired></ProtectedRoute>
           </Route>
           <Route path="/masters">
             <ProtectedRoute moduleId="masters"><TenantRequired><MastersPage /></TenantRequired></ProtectedRoute>
