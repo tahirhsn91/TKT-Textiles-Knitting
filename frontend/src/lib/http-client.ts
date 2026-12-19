@@ -15,10 +15,18 @@ import { getStoredToken } from "@/context/auth-context";
  */
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
+/**
+ * Absolute API origin (e.g. https://api.knitting.tkt.com.pk), baked in at build
+ * time via VITE_API_BASE_URL. When set, every API call goes straight to that
+ * host instead of the app's own origin — no same-origin /api/ redirect hop.
+ * Unset -> relative URLs, exactly as before (same-origin + nginx proxy).
+ */
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "").trim().replace(/\/+$/, "");
+
 export const BASE_URL = BASE;
 
 export const httpClient: AxiosInstance = axios.create({
-  baseURL: BASE,
+  baseURL: API_BASE || BASE,
   timeout: 0, // no client-side timeout — server controls it
 });
 

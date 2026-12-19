@@ -27,6 +27,8 @@ services:
 
   backend:
     build: ./backend
+    ports:
+      - "127.0.0.1:8080:8080"
     restart: unless-stopped
     # Resource limits (issue #21): cap the Node backend so a memory leak can't
     # consume all host RAM; NODE_OPTIONS makes the GC kick in before OOM.
@@ -60,7 +62,12 @@ services:
       start_period: 10s
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        # Absolute API origin baked into the bundle (e.g. https://api.knitting.tkt.com.pk).
+        # Empty -> same-origin /api calls (nginx proxies/redirects as before).
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
     restart: unless-stopped
     # Resource limits (issue #21): the static web server is light — keep it small.
     mem_limit: 256m
@@ -71,7 +78,7 @@ services:
       - 209.126.15.53
       - 8.8.8.8
     ports:
-      - "${FRONTEND_PORT:-3001}:80"
+      - "127.0.0.1:${FRONTEND_PORT:-3001}:80"
     depends_on:
       backend:
         condition: service_healthy

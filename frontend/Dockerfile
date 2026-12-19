@@ -4,6 +4,11 @@ WORKDIR /app
 COPY package.json ./
 RUN npm install
 COPY . .
+
+# API origin baked into the bundle at build time (e.g. https://api.knitting.tkt.com.pk).
+# Leave empty to keep same-origin /api calls (proxied/redirected by nginx).
+ARG VITE_API_BASE_URL=
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
 RUN npm run build
 
 # ── Serve stage ───────────────────────────────────────────────────────────────
