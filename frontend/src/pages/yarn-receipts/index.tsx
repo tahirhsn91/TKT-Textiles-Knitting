@@ -1,5 +1,4 @@
 import { NUM_DECIMALS } from "@/lib/format";
-import { PageHero, pageHeroButtonClass } from "@/components/sections/PageHero";
 import { useState } from "react";
 import { Plus, Pencil, Trash2, Package, Lock, Eye } from "lucide-react";
 import { format } from "date-fns";
@@ -144,17 +143,21 @@ export default function YarnReceiptList() {
   return (
     <>
       <div className="flex flex-col gap-6">
-        <PageHero
-          eyebrow="Knitting operations"
-          title="Yarn receipts"
-          description={<>Yarn deliveries received on <span className="num">{dateLabel}</span>, one row per receipt.</>}
-          actions={
-            <Button onClick={openAdd} className={pageHeroButtonClass}>
-              <Plus className="mr-2 h-4 w-4" />
-              Add new
-            </Button>
-          }
-        />
+        <header className="flex items-start justify-between gap-4 border-b pb-5">
+          <div>
+            <p className="eyebrow">Knitting operations</p>
+            <h1 className="mt-2 text-[1.75rem] font-semibold leading-none text-foreground">
+              Yarn receipts
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Yarn deliveries received on <span className="num">{dateLabel}</span>, one row per receipt.
+            </p>
+          </div>
+          <Button onClick={openAdd} className="shrink-0">
+            <Plus className="mr-2 h-4 w-4" />
+            Add new
+          </Button>
+        </header>
 
         {/* Filter + totals — one strip, same shape as daily production. */}
         <Card className="overflow-hidden">

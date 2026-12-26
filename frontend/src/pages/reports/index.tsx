@@ -1,5 +1,4 @@
 import { NUM_DECIMALS } from "@/lib/format";
-import { PageHero } from "@/components/sections/PageHero";
 import { useState, useMemo, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { customFetch } from "@/vendor/api-client-react/custom-fetch";
@@ -926,11 +925,12 @@ export default function ReportsPage() {
   return (
     <>
       <div className="space-y-4">
-        <PageHero
-          eyebrow="Reports"
-          title="Yarn Balance Report"
-          description="Apply filters and run the report to see detailed and summary data with charts."
-        />
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">Yarn Balance Report</h1>
+            <p className="text-sm text-muted-foreground">Apply filters and run the report to see detailed and summary data with charts.</p>
+          </div>
+        </div>
 
         {/* ── Report Heading ───────────────────────────────── */}
         <div className="text-center py-2 print:py-4">

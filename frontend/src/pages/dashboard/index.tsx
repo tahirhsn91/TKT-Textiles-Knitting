@@ -1,5 +1,4 @@
 import { NUM_DECIMALS } from "@/lib/format";
-import { PageHero } from "@/components/sections/PageHero";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import {
   AreaChart, Area,
@@ -535,15 +534,15 @@ export default function DashboardPage() {
   return (
     <>
       <div className="space-y-6">
-        <PageHero
-          eyebrow="Knitting operations"
-          title="Dashboard"
-          description={
-            kpis
-              ? <>Figures for <span className="num font-medium text-white">{kpis.periodLabel}</span> — production, delivery &amp; yarn in one view.</>
-              : "Loading figures…"
-          }
-        />
+        <header className="border-b pb-6 pt-1">
+          <p className="eyebrow">Knitting operations</p>
+          <h1 className="mt-2 text-[1.75rem] font-semibold leading-none tracking-tight text-foreground">
+            Dashboard
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {kpis ? <>Figures for <span className="num font-medium text-foreground">{kpis.periodLabel}</span> — production, delivery &amp; yarn in one view.</> : "Loading figures…"}
+          </p>
+        </header>
 
         {/* Each widget fetches and loads independently */}
         <ReadingPanel />

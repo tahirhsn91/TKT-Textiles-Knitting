@@ -1,5 +1,4 @@
 import { useState, useMemo, useEffect, useRef, Fragment, type ReactNode } from "react";
-import { PageHero } from "@/components/sections/PageHero";
 import { Send, Trash2, RefreshCw, FileText, Eye, Download, Plus, Banknote, CalendarPlus, History, PencilLine, Save, ChevronDown, ChevronRight, ExternalLink } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
@@ -541,11 +540,13 @@ export default function InvoicingPage() {
   return (
     <>
       <div className="flex flex-col gap-6">
-        <PageHero
-          eyebrow="Billing & invoicing"
-          title="Invoicing"
-          description="Generate a digital invoice per party from un-invoiced fabric deliveries, post it, and track payments."
-        />
+        <header className="border-b pb-5">
+          <p className="eyebrow">Billing &amp; invoicing</p>
+          <h1 className="mt-2 text-[1.75rem] font-semibold leading-none text-foreground">Invoicing</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Generate a digital invoice per party from un-invoiced fabric deliveries, post it, and track payments.
+          </p>
+        </header>
 
         {/* Environment banner */}
         <div
