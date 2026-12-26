@@ -1,5 +1,4 @@
 import { NUM_DECIMALS } from "@/lib/format";
-import { PageHero, pageHeroButtonClass } from "@/components/sections/PageHero";
 import { useState } from "react";
 import { Plus, Pencil, Trash2, Lock, Eye, Sun, CalendarRange } from "lucide-react";
 import { format } from "date-fns";
@@ -176,17 +175,21 @@ export default function DailyProductionList() {
   return (
     <>
       <div className="flex flex-col gap-6">
-        <PageHero
-          eyebrow="Knitting operations"
-          title="Daily production"
-          description={<>Yarn roll output for <span className="num">{dateLabel}</span>, one line per recorded entry.</>}
-          actions={
-            <Button onClick={openAdd} className={pageHeroButtonClass}>
-              <Plus className="mr-2 h-4 w-4" />
-              Add new
-            </Button>
-          }
-        />
+        <header className="flex items-start justify-between gap-4 border-b pb-5">
+          <div>
+            <p className="eyebrow">Knitting operations</p>
+            <h1 className="mt-2 text-[1.75rem] font-semibold leading-none text-foreground">
+              Daily production
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Yarn roll output for <span className="num">{dateLabel}</span>, one line per recorded entry.
+            </p>
+          </div>
+          <Button onClick={openAdd} className="shrink-0">
+            <Plus className="mr-2 h-4 w-4" />
+            Add new
+          </Button>
+        </header>
 
         {/* Filter + totals — one strip: date picker, day total, month-to-date.
             The day figures are the same rows the Entries tab lists below;

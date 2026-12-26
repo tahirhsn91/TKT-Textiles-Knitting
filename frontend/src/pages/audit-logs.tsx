@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { PageHero } from "@/components/sections/PageHero";
 import { Search } from "lucide-react";
 import { useAuditLogs } from "@/hooks/useAuditLogs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -54,11 +53,14 @@ export default function AuditLogsPage() {
   return (
     <>
       <div className="space-y-4 p-4 sm:space-y-6 sm:p-6">
-        <PageHero
-          eyebrow="Administration"
-          title="Audit Logs"
-          description="A record of sensitive tenant, settings, and invitation operations."
-        />
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Audit Logs</h1>
+            <p className="text-muted-foreground">
+              A record of sensitive tenant, settings, and invitation operations.
+            </p>
+          </div>
+        </div>
 
         <Card>
           <CardHeader className="pb-3">
