@@ -18,6 +18,11 @@ services:
       # Use the builder stage so dev tooling (tsx) is present; the production
       # stage strips devDependencies.
       target: builder
+    # The base compose publishes the backend on 127.0.0.1:8080 for prod. The
+    # dev backend is reached by the dev frontend over the Docker network
+    # (VITE_API_TARGET=http://backend:8080), so it must not bind the same host
+    # port as the prod stack (7cef718 added the base port binding).
+    ports: !override []
     environment:
       NODE_ENV: development
     # Mount source so edits are picked up instantly, keep the image's
