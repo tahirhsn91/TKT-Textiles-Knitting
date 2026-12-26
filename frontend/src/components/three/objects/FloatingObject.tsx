@@ -5,8 +5,6 @@ import * as THREE from "three";
 import { KnittedCloth } from "./KnittedCloth";
 import { YarnThreads } from "./YarnThreads";
 import { YarnBall } from "./YarnBall";
-import { LogoEmblem } from "./LogoEmblem";
-import { KnitMark3D } from "./KnitMark3D";
 
 /**
  * Knitted-textile hero centrepiece: a draped knitted cloth framed by a knitted
@@ -30,12 +28,6 @@ export function FloatingObject() {
     <group ref={group}>
       <KnittedCloth />
       <YarnThreads />
-
-      {/* TKT logo emblem: bevelled ceramic plaque using /logo.png as a texture. */}
-      <LogoEmblem position={[0.15, 0.35, 1.35]} scale={0.68} />
-
-      {/* 3D knit-stitch V mark (from the favicon) floating beside the cloth. */}
-      <KnitMark3D position={[-1.95, 0.95, 0.85]} scale={0.85} />
 
       {/* Foreground yarn balls, floating independently. */}
       <Float speed={1.4} rotationIntensity={0.3} floatIntensity={0.6}>
