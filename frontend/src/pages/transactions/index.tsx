@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
+import { PageHero, pageHeroButtonClass } from "@/components/sections/PageHero";
 import { Link, useLocation } from "wouter";
 import { Plus, Edit, Trash2, X, Loader2 } from "lucide-react";
 import { SortableHead } from "@/components/sortable-head";
@@ -298,18 +299,19 @@ export default function TransactionList() {
   return (
     <>
       <div className="flex flex-col gap-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Transactions</h1>
-            <p className="text-muted-foreground mt-1">Manage factory transactions and production entries.</p>
-          </div>
-          <Link href="/transactions/new">
-            <Button className="w-full sm:w-auto">
-              <Plus className="mr-2 h-4 w-4" />
-              New Transaction
-            </Button>
-          </Link>
-        </div>
+        <PageHero
+          eyebrow="Yarn & Fabric"
+          title="Transactions"
+          description="Manage factory transactions and production entries."
+          actions={
+            <Link href="/transactions/new">
+              <Button className={pageHeroButtonClass}>
+                <Plus className="mr-2 h-4 w-4" />
+                New Transaction
+              </Button>
+            </Link>
+          }
+        />
 
         {/* Filter Bar — collapsible on mobile (P4). The toggle is hidden on
             sm+ where the full grid always shows. */}
