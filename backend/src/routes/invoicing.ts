@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, and, desc, inArray, sql } from "drizzle-orm";
+import { eq, and, desc, inArray, sql, isNull } from "drizzle-orm";
 import { z } from "zod/v4";
 import { db } from "../db/index.js";
 import {
@@ -498,6 +498,119 @@ router.get("/invoicing/future", async (req, res): Promise<void> => {
   }
 
   res.json(rows);
+});
+
+// ─── Future invoice row → contributing transactions ─────────────────────────
+// Recomputes the live un-invoiced preview for the selected Party + Yarn Type +
+// Count at click time (the Future Invoices tab is a projection, so the row may
+// have been invoiced since the list loaded). Returns the contributing
+// transaction headers plus only the lines that match this yarn type/count, so
+// their quantities reconcile with the row.
+router.get("/invoicing/future/transactions", async (req, res): Promise<void> => {
+  const tenantId = activeTenantId(req);
+  const q = req.query as Record<string, string | undefined>;
+  const partyId = Number(q.partyId);
+  const yarnTypeId = Number(q.yarnTypeId);
+  const rawCount = q.yarnCountId;
+  const yarnCountId =
+    rawCount === undefined || rawCount === "" || rawCount === "null" ? null : Number(rawCount);
+
+  if (!Number.isInteger(partyId) || partyId <= 0 || !Number.isInteger(yarnTypeId) || yarnTypeId < 0) {
+    res.status(400).json({ error: "partyId and yarnTypeId are required" });
+    return;
+  }
+  if (yarnCountId !== null && (!Number.isInteger(yarnCountId) || yarnCountId <= 0)) {
+    res.status(400).json({ error: "Invalid yarnCountId" });
+    return;
+  }
+
+  const preview = await getUninvoicedPreview(tenantId, partyId);
+  const group = preview.groups.find(
+    (g) => g.yarnTypeId === yarnTypeId && (g.yarnCountId ?? null) === yarnCountId,
+  );
+  const txIds = group?.transactionHeaderIds ?? [];
+  if (txIds.length === 0) { res.json([]); return; }
+
+  const headers = await db
+    .select({
+      id: transactionHeaderTable.id,
+      date: transactionHeaderTable.date,
+      docNumber: transactionHeaderTable.docNumber,
+      reference: transactionHeaderTable.reference,
+      transactionTypeName: transactionTypeMasterTable.name,
+      transactionTypeAction: transactionTypeMasterTable.action,
+    })
+    .from(transactionHeaderTable)
+    .leftJoin(transactionTypeMasterTable, eq(transactionHeaderTable.transactionTypeId, transactionTypeMasterTable.id))
+    .where(and(eq(transactionHeaderTable.tenantId, tenantId), inArray(transactionHeaderTable.id, txIds)));
+
+  const yarnCondition = yarnTypeId === 0
+    ? isNull(transactionDetailTable.yarnTypeId)
+    : eq(transactionDetailTable.yarnTypeId, yarnTypeId);
+  const countCondition = yarnCountId === null
+    ? isNull(transactionDetailTable.yarnCountId)
+    : eq(transactionDetailTable.yarnCountId, yarnCountId);
+
+  const details = await db
+    .select({
+      id: transactionDetailTable.id,
+      headerId: transactionDetailTable.headerId,
+      quantity: transactionDetailTable.quantity,
+      netWt: transactionDetailTable.netWt,
+      yarnTypeName: yarnTypeMasterTable.name,
+      yarnCountName: yarnCountMasterTable.count,
+      yarnBrandName: yarnBrandMasterTable.name,
+      uomName: uomMasterTable.name,
+      machineName: machineMasterTable.name,
+      employeeName: employeeMasterTable.name,
+    })
+    .from(transactionDetailTable)
+    .leftJoin(yarnTypeMasterTable, eq(transactionDetailTable.yarnTypeId, yarnTypeMasterTable.id))
+    .leftJoin(yarnCountMasterTable, eq(transactionDetailTable.yarnCountId, yarnCountMasterTable.id))
+    .leftJoin(yarnBrandMasterTable, eq(transactionDetailTable.yarnBrandId, yarnBrandMasterTable.id))
+    .leftJoin(uomMasterTable, eq(transactionDetailTable.uomId, uomMasterTable.id))
+    .leftJoin(machineMasterTable, eq(transactionDetailTable.machineId, machineMasterTable.id))
+    .leftJoin(employeeMasterTable, eq(transactionDetailTable.employeeId, employeeMasterTable.id))
+    .where(and(
+      eq(transactionDetailTable.tenantId, tenantId),
+      inArray(transactionDetailTable.headerId, txIds),
+      yarnCondition,
+      countCondition,
+    ))
+    .orderBy(transactionDetailTable.id);
+
+  const byHeader = new Map<number, typeof details>();
+  for (const d of details) {
+    const list = byHeader.get(d.headerId) ?? [];
+    list.push(d);
+    byHeader.set(d.headerId, list);
+  }
+
+  const result = headers
+    .sort((a, b) =>
+      a.date.localeCompare(b.date) ||
+      String(a.docNumber).localeCompare(String(b.docNumber), undefined, { numeric: true }),
+    )
+    .map((h) => {
+      const lines = byHeader.get(h.id) ?? [];
+      const totalQty = lines.reduce((s, l) => s + Number(l.quantity ?? 0), 0);
+      const totalNetWt = lines.reduce((s, l) => s + Number(l.netWt ?? 0), 0);
+      return {
+        id: h.id,
+        date: h.date,
+        docNumber: h.docNumber,
+        reference: h.reference,
+        transactionTypeName: h.transactionTypeName,
+        transactionTypeAction: h.transactionTypeAction,
+        totalQty: Math.round(totalQty * 1000) / 1000,
+        totalNetWt: Math.round(totalNetWt * 1000) / 1000,
+        lineCount: lines.length,
+        details: lines,
+      };
+    })
+    .filter((t) => t.lineCount > 0);
+
+  res.json(result);
 });
 
 
