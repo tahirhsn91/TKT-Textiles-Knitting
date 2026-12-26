@@ -1,5 +1,4 @@
 import { useState, useEffect, useMemo } from "react";
-import { PageHero } from "@/components/sections/PageHero";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useSearch } from "wouter";
 import type jsPDF from "jspdf";
@@ -829,11 +828,10 @@ export default function PayrollMaintenancePage() {
   return (
     <>
       <div className="flex flex-col gap-4">
-        <PageHero
-          eyebrow="Payroll"
-          title="Payroll Maintenance"
-          description="Monthly salary entries, advances, and payroll summary."
-        />
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Payroll Maintenance</h1>
+          <p className="text-muted-foreground mt-1">Monthly salary entries, advances, and payroll summary.</p>
+        </div>
         <Tabs defaultValue="salary-entry">
           <TabsList>
             <TabsTrigger value="salary-entry">Salary Entry</TabsTrigger>

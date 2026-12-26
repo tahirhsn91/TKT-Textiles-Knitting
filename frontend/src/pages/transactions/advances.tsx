@@ -1,5 +1,4 @@
 import { useState, useRef } from "react";
-import { PageHero } from "@/components/sections/PageHero";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -187,11 +186,13 @@ export default function AdvancesPage() {
   return (
     <>
       <div className="flex flex-col gap-6">
-        <PageHero
-          eyebrow="Payroll"
-          title="Advances"
-          description="Employee salary advances — record a new advance or review the history."
-        />
+        <header className="border-b pb-5">
+          <p className="eyebrow">Payroll</p>
+          <h1 className="mt-2 text-[1.75rem] font-semibold leading-none text-foreground">Advances</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Employee salary advances — record a new advance or review the history.
+          </p>
+        </header>
 
         <div className="space-y-6">
           <Card>
