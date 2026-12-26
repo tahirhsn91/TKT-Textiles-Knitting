@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PageHero, pageHeroButtonClass } from "@/components/sections/PageHero";
 import { Plus, Pencil, RotateCcw, Factory, Eye, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
@@ -135,21 +136,17 @@ export default function FactoryMaintenanceList() {
   return (
     <>
       <div className="flex flex-col gap-6">
-        <header className="flex items-start justify-between gap-4 border-b pb-5">
-          <div>
-            <p className="eyebrow">Maintenance</p>
-            <h1 className="mt-2 text-[1.75rem] font-semibold leading-none text-foreground">
-              Factory maintenance
-            </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Factory maintenance history for <span className="num">{dateLabel}</span>.
-            </p>
-          </div>
-          <Button onClick={openAdd} className="shrink-0">
-            <Plus className="mr-2 h-4 w-4" />
-            Add new
-          </Button>
-        </header>
+        <PageHero
+          eyebrow="Maintenance"
+          title="Factory maintenance"
+          description={<>Factory maintenance history for <span className="num">{dateLabel}</span>.</>}
+          actions={
+            <Button onClick={openAdd} className={pageHeroButtonClass}>
+              <Plus className="mr-2 h-4 w-4" />
+              Add new
+            </Button>
+          }
+        />
 
         {/* Filter strip: date stepper + status toggle */}
         <Card className="overflow-hidden">

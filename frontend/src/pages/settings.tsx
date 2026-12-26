@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PageHero } from "@/components/sections/PageHero";
 import {
   Users as UsersIcon,
   ShieldCheck,
@@ -113,13 +114,11 @@ export default function SettingsPage() {
   return (
     <>
       <div className="flex flex-col gap-6">
-        <header className="border-b pb-5">
-          <p className="eyebrow">Administration</p>
-          <h1 className="mt-2 text-[1.75rem] font-semibold leading-none text-foreground">Users &amp; Roles</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Manage who can sign in, what role they hold, and which routes each role can open.
-          </p>
-        </header>
+        <PageHero
+          eyebrow="Administration"
+          title="Users & Roles"
+          description="Manage who can sign in, what role they hold, and which routes each role can open."
+        />
 
         <Tabs defaultValue="users">
           <TabsList>

@@ -8,6 +8,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/auth-context";
 import { TopBar } from "@/components/top-bar";
+import { PageTransition } from "@/components/animations/PageTransition";
 import { Wordmark } from "@/components/wordmark";
 import { BrandedWordmark, BrandedOrgLabel } from "@/components/branded-wordmark";
 import { useSeedAllLookups } from "@/hooks/use-all-lookups";
@@ -538,7 +539,7 @@ export function Layout({ children }: { children: ReactNode }) {
             "pt-14 md:pt-8"
           )}
         >
-          {children}
+          <PageTransition routeKey={location}>{children}</PageTransition>
         </main>
       </div>
 

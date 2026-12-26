@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { PageHero } from "@/components/sections/PageHero";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useListTransactionTypeMasterCrud,
@@ -172,15 +173,11 @@ export default function MastersPage() {
             1.75rem semibold title on a hairline rule. The previous
             text-3xl font-bold was the shadcn default and one of four different
             h1 treatments across the app. */}
-        <header className="border-b pb-5">
-          <p className="eyebrow">Reference data</p>
-          <h1 className="mt-2 text-[1.75rem] font-semibold leading-none text-foreground">
-            Master data
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            The lookup tables every transaction, production entry and payroll run draws from.
-          </p>
-        </header>
+        <PageHero
+          eyebrow="Reference data"
+          title="Master data"
+          description="The lookup tables every transaction, production entry and payroll run draws from."
+        />
 
         <Tabs value={activeTab} onValueChange={handleTabChange} defaultValue="transaction-type">
           {/* ── Layout: dropdown (mobile) or two-pane (desktop) ────────────

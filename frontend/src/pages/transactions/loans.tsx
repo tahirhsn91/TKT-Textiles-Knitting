@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { PageHero } from "@/components/sections/PageHero";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -230,13 +231,11 @@ export default function LoansPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="border-b pb-5">
-        <p className="eyebrow">Payroll</p>
-        <h1 className="mt-2 text-[1.75rem] font-semibold leading-none text-foreground">Loans</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Employee loans — record an amount given, and track every recovery deducted through payroll.
-        </p>
-      </header>
+      <PageHero
+        eyebrow="Payroll"
+        title="Loans"
+        description="Employee loans — record an amount given, and track every recovery deducted through payroll."
+      />
 
       <KpiStrip summary={summary} isLoading={summaryLoading} />
 

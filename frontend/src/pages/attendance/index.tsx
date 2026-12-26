@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
+import { PageHero } from "@/components/sections/PageHero";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Save, Lock, CalendarDays, Users, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -291,35 +292,32 @@ export default function AttendancePage() {
   return (
     <>
       <div className="flex flex-col gap-4 pb-32 md:pb-0">
-        {/* Header with period context */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Attendance</h1>
-            <p className="text-muted-foreground text-sm mt-0.5">
-              Mark daily presence. Sundays auto-check as Present for non-operators.
-              Operators are shown for manual attendance only.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="secondary" className="gap-1.5 text-xs">
-              <CalendarDays className="h-3.5 w-3.5" />
-              {MONTHS[m - 1]} {y}
-            </Badge>
-            <Badge variant="secondary" className="gap-1.5 text-xs">
-              <Users className="h-3.5 w-3.5" />
-              {rows.length} emp
-            </Badge>
-            <Badge variant="secondary" className="gap-1.5 text-xs">
-              <Sun className="h-3.5 w-3.5 text-amber-500" />
-              {dayList.length}/{daysInThisMonth} days
-            </Badge>
-            {isEditDisabled && (
-              <Badge variant="outline" className="gap-1.5 text-xs text-amber-600 border-amber-300">
-                <Lock className="h-3.5 w-3.5" /> Payroll exists
+        <PageHero
+          eyebrow="Daily work"
+          title="Attendance"
+          description="Mark daily presence. Sundays auto-check as Present for non-operators. Operators are shown for manual attendance only."
+          actions={
+            <>
+              <Badge variant="secondary" className="gap-1.5 border-white/15 bg-white/10 text-xs text-white/80">
+                <CalendarDays className="h-3.5 w-3.5" />
+                {MONTHS[m - 1]} {y}
               </Badge>
-            )}
-          </div>
-        </div>
+              <Badge variant="secondary" className="gap-1.5 border-white/15 bg-white/10 text-xs text-white/80">
+                <Users className="h-3.5 w-3.5" />
+                {rows.length} emp
+              </Badge>
+              <Badge variant="secondary" className="gap-1.5 border-white/15 bg-white/10 text-xs text-white/80">
+                <Sun className="h-3.5 w-3.5 text-amber-400" />
+                {dayList.length}/{daysInThisMonth} days
+              </Badge>
+              {isEditDisabled && (
+                <Badge variant="outline" className="gap-1.5 border-amber-400/40 bg-amber-400/10 text-xs text-amber-300">
+                  <Lock className="h-3.5 w-3.5" /> Payroll exists
+                </Badge>
+              )}
+            </>
+          }
+        />
 
         {/* Controls: month, year, department filter, save */}
         <Card>
