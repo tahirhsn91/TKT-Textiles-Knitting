@@ -6,11 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
+import { LoginHeroSection } from "@/components/sections/LoginHeroSection";
 
 /**
  * Login page (issue #135). Authenticates with username + password, stores the
  * returned bearer token, and redirects to the originally-requested route (or
  * /dashboard). Public — rendered outside the authenticated route guard.
+ *
+ * The 3D hero (LoginHeroSection) is decorative and lazy-loaded; the form logic
+ * below is unchanged.
  */
 export default function LoginPage() {
   const { login } = useAuth();
@@ -47,8 +51,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-[80vh] items-center justify-center px-4">
-      <Card className="w-full max-w-sm">
+    <LoginHeroSection>
+      <Card className="w-full border-white/15 bg-white/95 shadow-2xl shadow-black/50 backdrop-blur-xl">
         <CardContent className="space-y-5 pt-6">
           <div className="space-y-1 text-center">
             {/* Brand logo (light-tuned lockup — suited to the light card surface). */}
@@ -98,6 +102,6 @@ export default function LoginPage() {
           </form>
         </CardContent>
       </Card>
-    </div>
+    </LoginHeroSection>
   );
 }
