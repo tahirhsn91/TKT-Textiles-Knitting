@@ -1,4 +1,5 @@
 import { NUM_DECIMALS } from "@/lib/format";
+import { PageHero } from "@/components/sections/PageHero";
 import { useState, useMemo, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { customFetch } from "@/vendor/api-client-react/custom-fetch";
@@ -727,10 +728,11 @@ export default function YarnToFabricPage() {
   return (
     <>
       <div className="space-y-4 p-4 md:p-6 max-w-[1600px] mx-auto">
-        <div>
-          <h1 className="text-2xl font-bold">Yarn to Fabric Movement Report</h1>
-          <p className="text-sm text-muted-foreground">Track fabric production, deliveries, and running balances.</p>
-        </div>
+        <PageHero
+          eyebrow="Reports"
+          title="Yarn to Fabric Movement Report"
+          description="Track fabric production, deliveries, and running balances."
+        />
 
         <div className="text-center py-2 print:py-4">
           <p className="text-lg font-bold">TKT Textiles (Knitting)</p>
