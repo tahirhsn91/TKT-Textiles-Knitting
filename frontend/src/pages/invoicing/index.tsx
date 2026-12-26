@@ -82,6 +82,7 @@ import {
 } from "@/hooks/use-fbr-invoicing";
 import { useListYarnTypeMaster, useListYarnCountMaster } from "@workspace/api-client-react";
 import { amountInWords } from "@/lib/invoice-amount";
+import { FutureTransactionsDialog } from "./future-transactions-dialog";
 import { derivePayment, deriveRateFromTax, maxNetForBalance, DEFAULT_WHT_RATE } from "@/lib/payment-wht";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
@@ -1177,6 +1178,8 @@ function FutureInvoicesView({ rows, loading, taxRatePercent = 18 }: { rows: Futu
     return { qty, valued, tax, total, unvalued };
   }, [rows]);
 
+  const [txRow, setTxRow] = useState<FutureInvoiceRow | null>(null);
+
   if (loading) {
     return (
       <Card className="overflow-hidden">
@@ -1186,6 +1189,7 @@ function FutureInvoicesView({ rows, loading, taxRatePercent = 18 }: { rows: Futu
   }
 
   return (
+    <>
     <Card className="overflow-hidden">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b px-5 py-3.5">
         <h2 className="text-sm font-semibold text-foreground">Future Invoice Amount</h2>
@@ -1208,6 +1212,7 @@ function FutureInvoicesView({ rows, loading, taxRatePercent = 18 }: { rows: Futu
                   <TableHead className="text-right">Value</TableHead>
                   <TableHead className="text-right">Tax ({Math.round(taxRatePercent)}%)</TableHead>
                   <TableHead className="text-right">Total</TableHead>
+                  <TableHead className="w-16 text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -1222,6 +1227,18 @@ function FutureInvoicesView({ rows, loading, taxRatePercent = 18 }: { rows: Futu
                     <TableCell className="text-right tabular-nums">{r.value != null ? money(r.value) : <span className="text-muted-foreground">—</span>}</TableCell>
                     <TableCell className="text-right tabular-nums">{r.tax != null ? money(r.tax) : <span className="text-muted-foreground">—</span>}</TableCell>
                     <TableCell className="text-right tabular-nums font-medium">{r.total != null ? money(r.total) : <span className="text-muted-foreground">—</span>}</TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        title="View transactions"
+                        aria-label={`View transactions for ${r.partyName} — ${r.yarnTypeName ?? "yarn"} ${r.yarnCountName ?? ""}`}
+                        onClick={() => setTxRow(r)}
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 ))}
                 <TableRow className="bg-muted/50 font-semibold">
@@ -1232,6 +1249,7 @@ function FutureInvoicesView({ rows, loading, taxRatePercent = 18 }: { rows: Futu
                   <TableCell className="text-right tabular-nums text-foreground">{money(totals.valued)}</TableCell>
                   <TableCell className="text-right tabular-nums text-foreground">{money(totals.tax)}</TableCell>
                   <TableCell className="text-right tabular-nums text-foreground">{money(totals.total)}</TableCell>
+                  <TableCell />
                 </TableRow>
               </TableBody>
             </Table>
@@ -1244,6 +1262,8 @@ function FutureInvoicesView({ rows, loading, taxRatePercent = 18 }: { rows: Futu
         )}
       </CardContent>
     </Card>
+    <FutureTransactionsDialog row={txRow} onClose={() => setTxRow(null)} />
+    </>
   );
 }
 
