@@ -72,7 +72,7 @@ export function MultiSelect({
           role="combobox"
           aria-expanded={open}
           className={cn(
-            "h-8 w-full justify-between text-sm font-normal px-2",
+            "h-9 w-full justify-between text-sm font-normal px-3",
             noneSelected ? "text-muted-foreground" : "text-foreground",
             className
           )}
@@ -97,14 +97,19 @@ export function MultiSelect({
           </div>
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[220px] p-0" align="start">
-        <div className="max-h-60 overflow-y-auto py-1">
-          {/* Select All row */}
+      <PopoverContent
+        className="w-[var(--radix-popover-trigger-width)] min-w-[13rem] p-0"
+        align="start"
+        sideOffset={6}
+        collisionPadding={8}
+      >
+        <div className="max-h-[min(20rem,var(--radix-popover-content-available-height))] overflow-y-auto overscroll-contain py-1">
+          {/* Select All row — pinned while the option list scrolls */}
           <div
             role="checkbox"
             aria-checked={allSelected ? true : someSelected ? "mixed" : false}
             tabIndex={0}
-            className="flex cursor-pointer items-center gap-2 rounded-sm mx-1 border-b border-border/50 px-3 py-1.5 pb-2 mb-1 text-sm font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="sticky top-0 z-10 flex cursor-pointer items-center gap-2 border-b border-border/60 bg-popover px-3 py-2 text-sm font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onClick={toggleAll}
             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleAll(); } }}
           >
@@ -125,7 +130,7 @@ export function MultiSelect({
                 role="checkbox"
                 aria-checked={checked}
                 tabIndex={0}
-                className="flex cursor-pointer items-center gap-2 rounded-sm mx-1 px-3 py-1.5 text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex cursor-pointer items-center gap-2 rounded-md mx-1 px-2.5 py-2 text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => toggle(option.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(option.value); } }}
               >
