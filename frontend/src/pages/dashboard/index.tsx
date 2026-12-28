@@ -1,6 +1,6 @@
 import { NUM_DECIMALS } from "@/lib/format";
 import { useMemo, useState } from "react";
-import { X } from "lucide-react";
+import { AlertCircle, Inbox, RotateCw, SlidersHorizontal, X } from "lucide-react";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useListPartyMaster } from "@workspace/api-client-react";
 import { Label } from "@/components/ui/label";
@@ -102,7 +102,7 @@ function Reading({
 }) {
   return (
     <div
-      className={`relative px-6 py-5 ${lead ? "selvedge-top bg-muted/30" : ""}`}
+      className={`relative px-6 py-5 transition-colors duration-200 hover:bg-muted/20 ${lead ? "bg-muted/30" : ""}`}
     >
       {lead && (
         <span
@@ -112,14 +112,16 @@ function Reading({
       )}
       <p className="eyebrow">{label}</p>
       <p className="mt-3 flex items-baseline gap-1.5">
-        <span className={`num leading-none text-foreground ${lead ? "text-[2.5rem] font-semibold" : "text-[2.125rem] font-medium"}`}>
+        <span
+          className={`num leading-none text-foreground ${lead ? "text-[2.5rem] font-semibold" : "text-[2.125rem] font-medium"}`}
+        >
           {value}
         </span>
         {unit && (
           <span className="text-sm font-medium text-muted-foreground">{unit}</span>
         )}
       </p>
-      <p className="mt-2 text-xs text-muted-foreground">{sub}</p>
+      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{sub}</p>
     </div>
   );
 }
@@ -144,27 +146,30 @@ function ChartCard({
   children: React.ReactNode;
 }) {
   return (
-    <Card className="overflow-hidden transition-shadow duration-200 hover:shadow-md">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b px-5 py-4">
-        <h2 className="text-[0.95rem] font-semibold tracking-tight text-foreground">{title}</h2>
-        <span className="eyebrow">{scope}</span>
+    <Card className="overflow-hidden shadow-xs transition-shadow duration-200 hover:shadow-md">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-b bg-muted/20 px-5 py-3.5">
+        <h2 className="text-[0.95rem] font-semibold leading-tight tracking-tight text-foreground">{title}</h2>
+        <span className="rounded-full border bg-card px-2.5 py-1 font-mono text-[10px] font-medium uppercase leading-none tracking-wide text-muted-foreground">
+          {scope}
+        </span>
       </div>
-      <CardContent className="px-4 pt-4 pb-3">
+      <CardContent className="px-5 pt-5 pb-4">
         {isLoading ? (
-          <Skeleton className="w-full" style={{ height }} />
+          <Skeleton className="w-full rounded-lg" style={{ height }} />
         ) : isError ? (
-          <div className="flex flex-col items-center justify-center gap-2 px-2 text-sm text-destructive" style={{ height }}>
-            <span>Couldn't load this chart.</span>
+          <div className="flex flex-col items-center justify-center gap-2.5 px-2 text-center text-sm" style={{ height }}>
+            <AlertCircle className="h-5 w-5 text-destructive/70" aria-hidden />
+            <span className="text-destructive">Couldn't load this chart.</span>
             {onRetry && (
-              <Button variant="outline" size="sm" onClick={onRetry}>
-                Retry
+              <Button variant="outline" size="sm" onClick={onRetry} className="gap-1.5">
+                <RotateCw className="h-3.5 w-3.5" aria-hidden /> Retry
               </Button>
             )}
           </div>
         ) : isEmpty ? (
-          <div className="flex items-center justify-center gap-2 px-2 text-sm text-muted-foreground" style={{ height }}>
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-muted-foreground/40" />
-            Nothing recorded for this period yet.
+          <div className="flex flex-col items-center justify-center gap-2.5 px-2 text-center text-sm text-muted-foreground" style={{ height }}>
+            <Inbox className="h-5 w-5 text-muted-foreground/40" aria-hidden />
+            <span>Nothing recorded for this period yet.</span>
           </div>
         ) : (
           children
@@ -183,7 +188,11 @@ function ReadingPanel({ qs, periodWord }: { qs: string; periodWord: string }) {
       <Card>
         <div className="grid grid-cols-1 divide-y sm:grid-cols-2 lg:grid-cols-4 sm:divide-x sm:divide-y-0">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="px-6 py-5"><Skeleton className="h-[5.5rem] w-full" /></div>
+            <div key={i} className="space-y-3 px-6 py-5">
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="h-9 w-32" />
+              <Skeleton className="h-3 w-40" />
+            </div>
           ))}
         </div>
       </Card>
@@ -192,17 +201,18 @@ function ReadingPanel({ qs, periodWord }: { qs: string; periodWord: string }) {
   if (isError || !data) {
     return (
       <Card>
-        <CardContent className="flex flex-col items-center gap-2 px-6 py-5 text-sm text-destructive">
+        <CardContent className="flex flex-col items-center gap-2.5 px-6 py-8 text-center text-sm text-destructive">
+          <AlertCircle className="h-5 w-5 text-destructive/70" aria-hidden />
           <span>Couldn't load the headline figures.</span>
-          <Button variant="outline" size="sm" onClick={() => refetch()}>
-            Retry
+          <Button variant="outline" size="sm" onClick={() => refetch()} className="gap-1.5">
+            <RotateCw className="h-3.5 w-3.5" aria-hidden /> Retry
           </Button>
         </CardContent>
       </Card>
     );
   }
   return (
-    <Card className="overflow-hidden">
+    <Card className="overflow-hidden shadow-xs">
       <div className="grid grid-cols-1 divide-y sm:grid-cols-2 lg:grid-cols-4 sm:divide-x sm:divide-y-0">
         <Reading
           lead
@@ -590,6 +600,35 @@ export default function DashboardPage() {
 
   const { data: kpis } = useWidget<Kpis>("kpis", qs);
 
+  const partyNameById = useMemo(
+    () => new Map((parties ?? []).map((p) => [String(p.id), p.name])),
+    [parties],
+  );
+
+  const periodLabelByValue = useMemo(
+    () => new Map(periodOptions.map((o) => [o.value, o.label])),
+    [periodOptions],
+  );
+
+  const activeChips = useMemo(() => {
+    const chips: { key: string; label: string; onRemove: () => void }[] = [];
+    partyIds.forEach((id) => {
+      chips.push({
+        key: `party-${id}`,
+        label: partyNameById.get(id) ?? id,
+        onRemove: () => setPartyIds((prev) => prev.filter((v) => v !== id)),
+      });
+    });
+    periods.forEach((p) => {
+      chips.push({
+        key: `period-${p}`,
+        label: periodLabelByValue.get(p) ?? p,
+        onRemove: () => setPeriods((prev) => prev.filter((v) => v !== p)),
+      });
+    });
+    return chips;
+  }, [partyIds, periods, partyNameById, periodLabelByValue]);
+
   const hasFilters = partyIds.length > 0 || periods.length > 0;
   const periodWord = periodsLabel ?? "this month";
 
@@ -597,50 +636,94 @@ export default function DashboardPage() {
     <>
       <div className="space-y-6">
         <header className="border-b pb-6 pt-1">
-          <p className="eyebrow">Knitting operations</p>
-          <h1 className="mt-2 text-[1.75rem] font-semibold leading-none tracking-tight text-foreground">
-            Dashboard
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {kpis ? <>Figures for <span className="num font-medium text-foreground">{kpis.periodLabel}</span> — production, delivery &amp; yarn in one view.</> : "Loading figures…"}
-          </p>
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+            <div>
+              <p className="eyebrow">Knitting operations</p>
+              <h1 className="mt-2 text-[1.75rem] font-semibold leading-none tracking-tight text-foreground">
+                Dashboard
+              </h1>
+              <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                {kpis ? (
+                  <>
+                    Figures for{" "}
+                    <span className="num font-medium text-foreground">{kpis.periodLabel}</span> — production,
+                    delivery &amp; yarn in one view.
+                  </>
+                ) : (
+                  "Loading figures…"
+                )}
+              </p>
+            </div>
+            {hasFilters && (
+              <div className="flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-xs text-muted-foreground shadow-xs">
+                <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden />
+                <span>
+                  Filtered to{" "}
+                  <span className="num font-medium text-foreground">{activeChips.length}</span>{" "}
+                  {activeChips.length === 1 ? "selection" : "selections"}
+                </span>
+              </div>
+            )}
+          </div>
         </header>
 
         {/* Filters: Party + Period (month-year) multi-selects. */}
-        <Card>
-          <CardContent className="flex flex-wrap items-end gap-3 pt-4">
-            <div className="flex flex-col gap-1">
-              <Label className="text-xs text-muted-foreground">Party</Label>
-              <MultiSelect
-                options={partyOptions}
-                selected={partyIds}
-                onChange={setPartyIds}
-                placeholder="All parties"
-                className="w-56"
-              />
+        <Card className="shadow-xs">
+          <CardContent className="space-y-3 px-5 py-4">
+            <div className="flex flex-wrap items-end gap-4">
+              <div className="flex flex-col gap-1.5">
+                <Label className="eyebrow text-[0.625rem]">Party</Label>
+                <MultiSelect
+                  options={partyOptions}
+                  selected={partyIds}
+                  onChange={setPartyIds}
+                  placeholder="All parties"
+                  className="w-56"
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label className="eyebrow text-[0.625rem]">Period</Label>
+                <MultiSelect
+                  options={periodOptions}
+                  selected={periods}
+                  onChange={setPeriods}
+                  placeholder="All periods"
+                  className="w-56"
+                />
+              </div>
+              {hasFilters && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setPartyIds([]);
+                    setPeriods([]);
+                  }}
+                  className="ml-auto gap-1.5 text-muted-foreground"
+                >
+                  <X className="h-3.5 w-3.5" /> Clear filters
+                </Button>
+              )}
             </div>
-            <div className="flex flex-col gap-1">
-              <Label className="text-xs text-muted-foreground">Period</Label>
-              <MultiSelect
-                options={periodOptions}
-                selected={periods}
-                onChange={setPeriods}
-                placeholder="All periods"
-                className="w-56"
-              />
-            </div>
-            {hasFilters && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setPartyIds([]);
-                  setPeriods([]);
-                }}
-                className="gap-1.5"
-              >
-                <X className="h-3.5 w-3.5" /> Clear filters
-              </Button>
+            {activeChips.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 border-t pt-3">
+                {activeChips.map((chip) => (
+                  <span
+                    key={chip.key}
+                    className="inline-flex items-center gap-1 rounded-full border bg-muted/50 py-1 pl-2.5 pr-1.5 text-xs text-foreground"
+                  >
+                    {chip.label}
+                    <button
+                      type="button"
+                      onClick={chip.onRemove}
+                      aria-label={`Remove filter ${chip.label}`}
+                      className="rounded-full p-0.5 text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
+                    >
+                      <X className="h-3 w-3" aria-hidden />
+                    </button>
+                  </span>
+                ))}
+              </div>
             )}
           </CardContent>
         </Card>
