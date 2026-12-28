@@ -1,5 +1,10 @@
 import { NUM_DECIMALS } from "@/lib/format";
+import { useMemo, useState } from "react";
+import { X } from "lucide-react";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { useListPartyMaster } from "@workspace/api-client-react";
+import { Label } from "@/components/ui/label";
+import { MultiSelect } from "@/components/ui/multi-select";
 import {
   AreaChart, Area,
   BarChart, Bar,
@@ -60,10 +65,11 @@ type PartyProducedDelivered = { name: string; produced: number; delivered: numbe
 // ── Generic per-widget fetch hook ────────────────────────────────────────────
 // Uses customFetch so the bearer auth token is attached — a bare fetch() here
 // omitted Authorization and every /api/dashboard call 401'd (dashboard blank).
-function useWidget<T>(key: string): UseQueryResult<T> {
+function useWidget<T>(key: string, qs = ""): UseQueryResult<T> {
   return useQuery<T>({
-    queryKey: ["dashboard", key],
-    queryFn: () => customFetch<T>(`/api/dashboard/${key}`, { method: "GET" }),
+    queryKey: ["dashboard", key, qs],
+    queryFn: () =>
+      customFetch<T>(`/api/dashboard/${key}${qs ? `?${qs}` : ""}`, { method: "GET" }),
   });
 }
 
@@ -169,8 +175,8 @@ function ChartCard({
 }
 
 // ── KPI row widget ───────────────────────────────────────────────────────────
-function ReadingPanel() {
-  const { data, isLoading, isError, refetch } = useWidget<Kpis>("kpis");
+function ReadingPanel({ qs, periodWord }: { qs: string; periodWord: string }) {
+  const { data, isLoading, isError, refetch } = useWidget<Kpis>("kpis", qs);
 
   if (isLoading) {
     return (
@@ -206,7 +212,7 @@ function ReadingPanel() {
             maximumFractionDigits: 2,
           })}
           unit="kg"
-          sub="Fabric off the machines this month"
+          sub={`Fabric off the machines ${periodWord}`}
         />
         <Reading
           label="Net weight delivered"
@@ -215,7 +221,7 @@ function ReadingPanel() {
             maximumFractionDigits: 2,
           })}
           unit="kg"
-          sub="Fabric dispatched to parties this month"
+          sub={`Fabric dispatched to parties ${periodWord}`}
         />
         <Reading
           label="Yarn received"
@@ -224,12 +230,12 @@ function ReadingPanel() {
             maximumFractionDigits: 2,
           })}
           unit="kg"
-          sub="Yarn receipts booked this month"
+          sub={`Yarn receipts booked ${periodWord}`}
         />
         <Reading
           label="Machines running"
           value={String(data.activeMachines)}
-          sub="With recorded activity this month"
+          sub={`With recorded activity ${periodWord}`}
         />
       </div>
     </Card>
@@ -237,12 +243,12 @@ function ReadingPanel() {
 }
 
 // ── Monthly trend widget ─────────────────────────────────────────────────────
-function MonthlyTrendWidget() {
-  const { data, isLoading, isError, refetch } = useWidget<TrendPoint[]>("monthly-trend");
+function MonthlyTrendWidget({ qs, scope }: { qs: string; scope: string }) {
+  const { data, isLoading, isError, refetch } = useWidget<TrendPoint[]>("monthly-trend", qs);
   return (
     <ChartCard
       title="Production trend"
-      scope="Last 12 months"
+      scope={scope}
       isLoading={isLoading}
       isError={isError}
       isEmpty={data?.length === 0}
@@ -275,12 +281,12 @@ function MonthlyTrendWidget() {
 }
 
 // ── Daily production widget ──────────────────────────────────────────────────
-function DailyProductionWidget() {
-  const { data, isLoading, isError, refetch } = useWidget<DailyPoint[]>("daily-production");
+function DailyProductionWidget({ qs, scope }: { qs: string; scope: string }) {
+  const { data, isLoading, isError, refetch } = useWidget<DailyPoint[]>("daily-production", qs);
   return (
     <ChartCard
       title="Daily volume"
-      scope="Last 30 days"
+      scope={scope}
       isLoading={isLoading}
       isError={isError}
       isEmpty={data?.length === 0}
@@ -318,12 +324,12 @@ function DailyProductionWidget() {
 }
 
 // ── Fabric breakdown widget ──────────────────────────────────────────────────
-function FabricBreakdownWidget() {
-  const { data, isLoading, isError, refetch } = useWidget<NameValue[]>("fabric-breakdown");
+function FabricBreakdownWidget({ qs, scope }: { qs: string; scope: string }) {
+  const { data, isLoading, isError, refetch } = useWidget<NameValue[]>("fabric-breakdown", qs);
   return (
     <ChartCard
       title="Production by fabric type"
-      scope="This month"
+      scope={scope}
       isLoading={isLoading}
       isError={isError}
       isEmpty={data?.length === 0}
@@ -414,13 +420,13 @@ function RankedBars<T extends Record<string, unknown>>({
   );
 }
 
-function TopPartiesWidget() {
-  const { data, isLoading, isError, refetch } = useWidget<PartyProducedDelivered[]>("top-parties");
+function TopPartiesWidget({ qs, scope }: { qs: string; scope: string }) {
+  const { data, isLoading, isError, refetch } = useWidget<PartyProducedDelivered[]>("top-parties", qs);
   const height = Math.max(180, (data?.length ?? 6) * 50 + 30);
   return (
     <ChartCard
       title="Top parties — production vs delivery"
-      scope="Net weight, this month"
+      scope={scope}
       isLoading={isLoading}
       isError={isError}
       isEmpty={data?.length === 0}
@@ -462,13 +468,13 @@ function TopPartiesWidget() {
   );
 }
 
-function MachineUtilizationWidget() {
-  const { data, isLoading, isError, refetch } = useWidget<NameLines[]>("machine-utilization");
+function MachineUtilizationWidget({ qs, scope }: { qs: string; scope: string }) {
+  const { data, isLoading, isError, refetch } = useWidget<NameLines[]>("machine-utilization", qs);
   const height = Math.max(180, (data?.length ?? 6) * 28 + 30);
   return (
     <ChartCard
       title="Machine utilisation"
-      scope="By net weight, this month"
+      scope={scope}
       isLoading={isLoading}
       isError={isError}
       isEmpty={data?.length === 0}
@@ -508,12 +514,12 @@ function MachineUtilizationWidget() {
   );
 }
 
-function EmployeeOutputWidget() {
-  const { data, isLoading, isError, refetch } = useWidget<NameNetWeight[]>("employee-output");
+function EmployeeOutputWidget({ qs, scope }: { qs: string; scope: string }) {
+  const { data, isLoading, isError, refetch } = useWidget<NameNetWeight[]>("employee-output", qs);
   return (
     <RankedBars
       title="Top employees"
-      scope="By net weight, this month"
+      scope={scope}
       data={data}
       isLoading={isLoading}
       isError={isError}
@@ -528,8 +534,64 @@ function EmployeeOutputWidget() {
 }
 
 // ── Page ─────────────────────────────────────────────────────────────────────
+const PERIOD_MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const PERIOD_MONTHS_FULL = [
+  "January","February","March","April","May","June",
+  "July","August","September","October","November","December",
+];
+
 export default function DashboardPage() {
-  const { data: kpis } = useWidget<Kpis>("kpis");
+  const [partyIds, setPartyIds] = useState<string[]>([]);
+  const [periods, setPeriods] = useState<string[]>([]);
+
+  const { data: parties } = useListPartyMaster();
+
+  const partyOptions = useMemo(
+    () => (parties ?? []).map((p) => ({ value: String(p.id), label: p.name })),
+    [parties],
+  );
+
+  // Last 24 months, newest first.
+  const periodOptions = useMemo(() => {
+    const out: { value: string; label: string }[] = [];
+    const now = new Date();
+    for (let i = 0; i < 24; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      out.push({
+        value: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
+        label: `${PERIOD_MONTHS_FULL[d.getMonth()]} ${d.getFullYear()}`,
+      });
+    }
+    return out;
+  }, []);
+
+  // Query string shared by every widget request.
+  const qs = useMemo(() => {
+    const params = new URLSearchParams();
+    if (partyIds.length > 0) params.set("partyIds", partyIds.join(","));
+    if (periods.length > 0) params.set("periods", periods.join(","));
+    return params.toString();
+  }, [partyIds, periods]);
+
+  const periodsLabel = useMemo(() => {
+    if (periods.length === 0) return null;
+    const parsed = periods
+      .map((p) => {
+        const [y, m] = p.split("-").map(Number);
+        return { y, m };
+      })
+      .sort((a, b) => a.y - b.y || a.m - b.m);
+    if (parsed.length === 1) return `${PERIOD_MONTHS_FULL[parsed[0].m - 1]} ${parsed[0].y}`;
+    if (parsed.length <= 3) {
+      return parsed.map((p) => `${PERIOD_MONTHS_SHORT[p.m - 1]} ${p.y}`).join(", ");
+    }
+    return `${parsed.length} periods`;
+  }, [periods]);
+
+  const { data: kpis } = useWidget<Kpis>("kpis", qs);
+
+  const hasFilters = partyIds.length > 0 || periods.length > 0;
+  const periodWord = periodsLabel ?? "this month";
 
   return (
     <>
@@ -544,22 +606,61 @@ export default function DashboardPage() {
           </p>
         </header>
 
+        {/* Filters: Party + Period (month-year) multi-selects. */}
+        <Card>
+          <CardContent className="flex flex-wrap items-end gap-3 pt-4">
+            <div className="flex flex-col gap-1">
+              <Label className="text-xs text-muted-foreground">Party</Label>
+              <MultiSelect
+                options={partyOptions}
+                selected={partyIds}
+                onChange={setPartyIds}
+                placeholder="All parties"
+                className="w-56"
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label className="text-xs text-muted-foreground">Period</Label>
+              <MultiSelect
+                options={periodOptions}
+                selected={periods}
+                onChange={setPeriods}
+                placeholder="All periods"
+                className="w-56"
+              />
+            </div>
+            {hasFilters && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setPartyIds([]);
+                  setPeriods([]);
+                }}
+                className="gap-1.5"
+              >
+                <X className="h-3.5 w-3.5" /> Clear filters
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+
         {/* Each widget fetches and loads independently */}
-        <ReadingPanel />
+        <ReadingPanel qs={qs} periodWord={periodWord} />
 
-        <MonthlyTrendWidget />
+        <MonthlyTrendWidget qs={qs} scope={periodsLabel ?? "Last 12 months"} />
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <DailyProductionWidget />
-          <FabricBreakdownWidget />
+          <DailyProductionWidget qs={qs} scope={periodsLabel ?? "Last 30 days"} />
+          <FabricBreakdownWidget qs={qs} scope={periodsLabel ?? "This month"} />
         </div>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <TopPartiesWidget />
-          <MachineUtilizationWidget />
+          <TopPartiesWidget qs={qs} scope={periodsLabel ? `Net weight, ${periodsLabel}` : "Net weight, this month"} />
+          <MachineUtilizationWidget qs={qs} scope={periodsLabel ? `By net weight, ${periodsLabel}` : "By net weight, this month"} />
         </div>
 
-        <EmployeeOutputWidget />
+        <EmployeeOutputWidget qs={qs} scope={periodsLabel ? `By net weight, ${periodsLabel}` : "By net weight, this month"} />
       </div>
     </>
   );
